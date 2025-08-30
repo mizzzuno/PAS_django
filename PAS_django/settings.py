@@ -13,7 +13,6 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 from pathlib import Path
 import os
 import dj_database_url
-import psycopg2
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +25,8 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = 'django-insecure-=d1#6ywd(#qmh(9e!39!2abrrilug*r=4lt)in^1!26n5w8)9s'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+# Allow overriding via environment for local development
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() in ('1', 'true', 'yes')
 
 ALLOWED_HOSTS = ['*']
 
@@ -118,6 +118,17 @@ if JAWSDB_TEAL_URL:
             'ca': os.path.join(BASE_DIR, 'global-bundle.pem')
         }
     }
+
+# --- Local development override (use lightweight sqlite) ---
+if os.environ.get('LOCAL_DEV'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+        }
+    }
+    # If developer forgot to set DJANGO_DEBUG, force it on when LOCAL_DEV set
+    DEBUG = True
 # DATABASE_URL = os.environ['DATABASE_URL']
 
 # conn = psycopg2.connect(DATABASE_URL, sslmode='require')
